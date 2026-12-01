@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.0.1] - 2026-12-01
+
+- fix(deps): resolve all 6 npm audit advisories incl. critical cross-spawn and react-router (#11)
+
 ## 2.0.0 — 2026-10-05
 
 The version now matches the Microsoft Store package, 2.0.0.0.
