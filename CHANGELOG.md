@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.0.2] - 2026-12-01
+
+- fix(docker): bump pinned `node:22-alpine` builder digest to Node `22.23.5` (satisfies Astro `>=22.23.4`)
+
 ## [2.0.1] - 2026-12-01
 
 - fix(deps): resolve all 6 npm audit advisories incl. critical cross-spawn and react-router (#11)
