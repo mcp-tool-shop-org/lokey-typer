@@ -233,8 +233,8 @@
         "path": ".gitignore"
       },
       {
-        "commits": 3,
-        "lines": 48,
+        "commits": 5,
+        "lines": 56,
         "path": "CHANGELOG.md"
       },
       {
@@ -243,8 +243,8 @@
         "path": "CLAUDE.md"
       },
       {
-        "commits": 1,
-        "lines": 33,
+        "commits": 2,
+        "lines": 35,
         "path": "Dockerfile"
       },
       {
@@ -323,8 +323,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 5,
-        "lines": 196,
+        "commits": 6,
+        "lines": 202,
         "path": "atlas/README.md"
       },
       {
@@ -333,18 +333,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 5,
-        "lines": 797,
+        "commits": 6,
+        "lines": 811,
         "path": "atlas/page.json"
       },
       {
-        "commits": 5,
-        "lines": 6277,
+        "commits": 6,
+        "lines": 6357,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 5,
-        "lines": 7595,
+        "commits": 6,
+        "lines": 7603,
         "path": "atlas/structure.json"
       },
       {
@@ -988,13 +988,13 @@
         "path": "msix-package/images/StoreLogo.png"
       },
       {
-        "commits": 6,
-        "lines": 12788,
+        "commits": 10,
+        "lines": 12898,
         "path": "package-lock.json"
       },
       {
-        "commits": 6,
-        "lines": 71,
+        "commits": 9,
+        "lines": 78,
         "path": "package.json"
       },
       {
@@ -2718,9 +2718,17 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-13T00:01:45.192Z",
+  "generatedAt": "2026-12-05T18:17:13.345Z",
   "generatedFrom": {
-    "commit": "439091008a7d3950c09e03c846f981a87767323a"
+    "commit": "bfb18de5cc4851d1433de407c6e442e30d85e2cb"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -2922,43 +2930,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
@@ -2981,6 +2989,13 @@
       "either": 7,
       "shared": 4,
       "strength": 0.571429
+    },
+    {
+      "a": "package-lock.json",
+      "b": "package.json",
+      "either": 11,
+      "shared": 6,
+      "strength": 0.545455
     },
     {
       "a": "src/app/components/AudioSettingsPanel.tsx",
@@ -3070,16 +3085,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-11-12T18:48:15-05:00",
+    "headDate": "2026-12-01T09:43:53-05:00",
     "inScopeFiles": 482,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 77,
+    "qualifyingCommits": 81,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-16T23:48:15.000Z",
+    "since": "2026-06-04T14:43:53.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
