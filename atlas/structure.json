@@ -2639,11 +2639,11 @@
           "path": "modular.md"
         },
         {
-          "hash": "2868e14e437ad36d31975a1e4483c43a8d899a602caa98720bb25e282969ad3f",
+          "hash": "d2a23af96ca060532ed7877e4178fca2c398a2f3d955f05491a298b8227a32b2",
           "path": "package-lock.json"
         },
         {
-          "hash": "943ffd21af4c8076a9fb02fb667ba098303e3a49a386c42094b471d1da7dc0d2",
+          "hash": "d9dd7bff6cf39673b8ec9d02232ce6b83dd906d9f955b9c4d20b2a0c30440732",
           "path": "package.json"
         },
         {
@@ -8278,7 +8278,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "bfb18de5cc4851d1433de407c6e442e30d85e2cb",
+    "commit": "aa0a2df3ec8969d3d037215050dcd4971ac9ece6",
     "tracked": 477
   },
   "landings": [
