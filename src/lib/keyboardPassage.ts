@@ -14,6 +14,6 @@ const KEYBOARD_FOLD: Readonly<Record<string, string>> = {
 
 export function keyboardPassage(text: string): string {
   let out = ''
-  for (const ch of text) out += KEYBOARD_FOLD[ch] ?? ch
+  for (const ch of text) out += Object.hasOwn(KEYBOARD_FOLD, ch) ? KEYBOARD_FOLD[ch] : ch
   return out
 }

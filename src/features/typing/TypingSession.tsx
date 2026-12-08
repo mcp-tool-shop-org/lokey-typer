@@ -2,12 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Exercise, Mode } from '@content'
 import { Icon, type IconName } from '@app/components/Icon'
 import {
+  acceptTypingEdit,
+  addedSpan,
   appendRun,
   bestAccuracyForExercise,
   bestWpmForExercise,
   buildFeedback,
   computeLiveMetrics,
   getPersonalBest,
+  graphemesOf,
+  keyboardPassage,
   loadSkillModel,
   maybeUpdatePersonalBest,
   noteMistake,
@@ -20,8 +24,6 @@ import {
   typewriterAudio,
   updateSkillModelFromRun,
 } from '@lib'
-import { keyboardPassage } from '@lib-internal/keyboardPassage'
-import { acceptTypingEdit, addedSpan, graphemesOf } from '@lib-internal/typingEdit'
 import { useAmbient } from '@app'
 import { TypingOverlay } from './TypingOverlay'
 
@@ -237,6 +239,8 @@ export function TypingSession(props: {
 
   const { noteTypingActivity } = useAmbient()
 
+  const { exercise, mode, prefs, recordRun, onComplete } = props
+
   useEffect(() => {
     if (!isComplete || endedAtMs == null) return
     // A timed seal waits until compositionend replaces the preedit.
@@ -247,32 +251,32 @@ export function TypingSession(props: {
     const durationMs = timeLimitMs ?? Math.max(0, endedAtMs - (startedAtMs ?? endedAtMs))
 
     // A study piece is the reader's own text. It must not become a Focus run.
-    if (props.recordRun === false) {
-      if (props.prefs.bellOnCompletion) {
+    if (recordRun === false) {
+      if (prefs.bellOnCompletion) {
         typewriterAudio.play('return_bell', {
-          enabled: props.prefs.soundEnabled,
-          volume: props.prefs.volume,
-          modeGain: props.mode === 'focus' ? 0.7 : props.mode === 'competitive' ? 1.0 : 0.85,
-          keyboardVoice: props.prefs.keyboardVoice,
+          enabled: prefs.soundEnabled,
+          volume: prefs.volume,
+          modeGain: mode === 'focus' ? 0.7 : mode === 'competitive' ? 1.0 : 0.85,
+          keyboardVoice: prefs.keyboardVoice,
         })
       }
-      props.onComplete?.({ wpm: live.wpm, accuracy: live.accuracy, durationMs })
+      onComplete?.({ wpm: live.wpm, accuracy: live.accuracy, durationMs })
       return
     }
 
     const timestamp = Math.floor(endedAtMs / 1000)
 
     const run = {
-      exercise_id: props.exercise.id,
+      exercise_id: exercise.id,
       timestamp,
-      mode: props.mode,
+      mode,
       rendered_text_hash: fnv1a32Hex(targetText),
       wpm: live.wpm,
       accuracy: live.accuracy,
       errors: live.errors,
       backspaces,
       duration_ms: durationMs,
-      tags_hit: computeTagsHit({ exercise: props.exercise, targetText }),
+      tags_hit: computeTagsHit({ exercise, targetText }),
       sprint_duration_ms: timeLimitMs as SprintDurationMs | undefined,
     }
 
@@ -285,8 +289,8 @@ export function TypingSession(props: {
     }
 
     const missed: string[] = []
-    if (!pushRecent(props.mode, props.exercise.id)) missed.push('recent exercises')
-    saveLastMode(props.mode)
+    if (!pushRecent(mode, exercise.id)) missed.push('recent exercises')
+    saveLastMode(mode)
 
     // Phase 3: update local skill model (adaptive selection foundation).
     let skillSaved = false
@@ -295,7 +299,7 @@ export function TypingSession(props: {
       const next = updateSkillModelFromRun({
         prev,
         run,
-        exercise: props.exercise,
+        exercise,
         targetText,
         typedText: typed,
         mistakes: mistakesRef.current,
@@ -308,7 +312,7 @@ export function TypingSession(props: {
 
     // PB update (competitive only, but harmless)
     const bestWrite = maybeUpdatePersonalBest({
-      exerciseId: props.exercise.id,
+      exerciseId: exercise.id,
       sprintDurationMs: timeLimitMs as SprintDurationMs | undefined,
       wpm: run.wpm,
       accuracy: run.accuracy,
@@ -321,16 +325,16 @@ export function TypingSession(props: {
       missed.length > 0 ? `The run was saved, but ${formatRecordList(missed)} did not save.` : null,
     )
 
-    if (props.prefs.bellOnCompletion) {
+    if (prefs.bellOnCompletion) {
       typewriterAudio.play('return_bell', {
-        enabled: props.prefs.soundEnabled,
-        volume: props.prefs.volume,
-        modeGain: props.mode === 'focus' ? 0.7 : props.mode === 'competitive' ? 1.0 : 0.85,
-        keyboardVoice: props.prefs.keyboardVoice,
+        enabled: prefs.soundEnabled,
+        volume: prefs.volume,
+        modeGain: mode === 'focus' ? 0.7 : mode === 'competitive' ? 1.0 : 0.85,
+        keyboardVoice: prefs.keyboardVoice,
       })
     }
 
-    props.onComplete?.({
+    onComplete?.({
       wpm: run.wpm,
       accuracy: run.accuracy,
       durationMs: run.duration_ms,
@@ -342,15 +346,14 @@ export function TypingSession(props: {
     live.accuracy,
     live.errors,
     live.wpm,
-    props.exercise.id,
-    props.exercise,
-    props.mode,
-    props.prefs.bellOnCompletion,
-    props.prefs.keyboardVoice,
-    props.prefs.soundEnabled,
-    props.prefs.volume,
-    props.recordRun,
-    props.onComplete,
+    exercise,
+    mode,
+    prefs.bellOnCompletion,
+    prefs.keyboardVoice,
+    prefs.soundEnabled,
+    prefs.volume,
+    recordRun,
+    onComplete,
     startedAtMs,
     typed,
     targetText,

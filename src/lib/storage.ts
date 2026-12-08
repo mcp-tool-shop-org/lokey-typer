@@ -358,6 +358,10 @@ function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
+function isSafeRecordKey(key: string): boolean {
+  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype'
+}
+
 function healNumberMap(value: unknown): { map: Record<string, number>; healed: boolean } {
   if (value == null || typeof value !== 'object' || Array.isArray(value)) {
     return { map: {}, healed: true }
@@ -366,6 +370,10 @@ function healNumberMap(value: unknown): { map: Record<string, number>; healed: b
   const map: Record<string, number> = {}
   let healed = false
   for (const [key, entry] of Object.entries(raw)) {
+    if (!isSafeRecordKey(key)) {
+      healed = true
+      continue
+    }
     if (isFiniteNumber(entry)) map[key] = entry
     else healed = true
   }
@@ -723,6 +731,7 @@ export function loadPersonalBests(): PersonalBestsStore {
   const raw = (parsed as { byKey?: unknown }).byKey
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) return { byKey }
   for (const [key, value] of Object.entries(raw)) {
+    if (!isSafeRecordKey(key)) continue
     if (!isPersonalBest(value)) continue
     const best: PersonalBest = {
       exercise_id: value.exercise_id,

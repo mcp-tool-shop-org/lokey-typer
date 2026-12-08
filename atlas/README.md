@@ -1,26 +1,33 @@
 # lokey-typer: how it works
 
-Mapped at 2026-12-05 from commit aa0a2df by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit 3dac5dc by Atlas 1.28.0.
 
 ## What this is
 
 LoKey Typer is a calm typing practice app: a browser client, a Windows shell for the Store package, and ambient audio that stays on the device. (written by a person)
 
-12 parts, mostly TypeScript (88 files), JavaScript (16), Python (9), C# (7), HTML (4) and CSS (3). Work enters through 3 doors; the busiest is CI, which reaches 6 parts. It publishes a container image. It deploys a site to GitHub Pages.
+12 parts, mostly TypeScript (90 files), JavaScript (16), Python (9), C# (7), HTML (4) and CSS (3). Work enters through 4 doors; the busiest is CI, which reaches 6 parts. It publishes a container image. It deploys a site to GitHub Pages.
 
-## What changed since 2026-12-05 (bfb18de)
+## What changed since 2026-12-05 (aa0a2df)
 
-Nothing structural changed since 2026-12-05; 2 files changed content.
+- CI now also runs tests/ambientCatalog.test.ts, tests/ambientPlayer.test.ts, tests/ambientVisibility.test.ts and 25 more.
+- CI now also checks desktop/, eslint.config.js, postcss.config.js and 6 more.
+- Deploy to GitHub Pages now also runs tests/ambientCatalog.test.ts, tests/ambientPlayer.test.ts, tests/ambientVisibility.test.ts and 25 more.
+- And 2 more changes to doors.
+- desktop/LoKeyTyper.Tests/LoKeyTyper.Tests.csproj is now also read by CONTRIBUTING.md.
+- tests/setup.ts is now read by vite.config.ts.
+- 5 files added and 23 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request touching 18 paths; on a push touching 18 paths; or by hand. Runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 89 more; builds desktop/LoKeyTyper.sln; checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 1 more.
-2. **Deploy to GitHub Pages.** On a push to main touching 11 paths; or by hand. Runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 89 more; checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 1 more.
+1. **CI.** On a pull request touching 18 paths; on a push touching 18 paths; or by hand. Runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 90 more; builds desktop/LoKeyTyper.sln; checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 44 more.
+2. **Deploy to GitHub Pages.** On a push to main touching 11 paths; or by hand. Runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 90 more; checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 1 more.
 3. **Docker.** When a release is published; or by hand. Runs site/astro.config.mjs, site/src/, src/ and 1 more; packs docker/nginx.conf, package-lock.json, package.json and 2 more into an image.
+4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 12 * * 2`), Tuesday at 12:41 UTC; or by hand. Runs no file this map can see.
 
 ## What happens through CI
 
-1. The workflow runs vite.config.ts in the repository root, scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs and scripts/validatePhase2Content.mjs in scripts, site/astro.config.mjs and site/src/ in the site, src/ in src, and tests/ in tests; it builds desktop/LoKeyTyper.sln in desktop; it checks 4 files in scripts.
+1. The workflow runs vite.config.ts in the repository root, scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs and scripts/validatePhase2Content.mjs in scripts, site/astro.config.mjs and site/src/ in the site, src/ in src, and 28 files in tests; it builds desktop/LoKeyTyper.sln in desktop; it checks desktop/ in desktop, eslint.config.js, postcss.config.js and tailwind.config.js in the repository root, 8 files in scripts, site/ in the site, and tests/ in tests.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -29,9 +36,11 @@ CI writes nothing this map can see.
 
 ## The other doors
 
-**Deploy to GitHub Pages** runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 89 more, checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 1 more, and deploys the site.
+**Deploy to GitHub Pages** runs scripts/qaAmbientAssets.mjs, scripts/qaSoundDesignManifesto.mjs, scripts/validatePhase2Content.mjs and 90 more, checks scripts/audio/check_bed_policy.py, scripts/audio/check_loudness.py, scripts/audio/check_spectrum.py and 1 more, and deploys the site.
 
 **Docker** runs site/astro.config.mjs, site/src/, src/ and 1 more, packs docker/nginx.conf, package-lock.json, package.json and 2 more into an image, and publishes a container image.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 ## What breaks what
 
@@ -88,11 +97,13 @@ People write .github/, assets/, docs/, msix-package/, public/, the repository ro
 
 ## Where to start
 
-CI runs no code this map can follow; it only checks code, so there is no path of files to read in order.
+.github/workflows/ci.yml → src/lib/ambient.ts → src/lib/ambient/ambientPlayerV3.ts → src/lib/audioContext.ts
+
+Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 79 imports could not be resolved: `desktop/LoKeyTyper/WebContent/assets/index-uLDiQ1uZ.js` imports a path built at run time; `src/app/App.tsx` imports `@app/components/Icon`, which is not declared; `src/app/App.tsx` imports `@app/shell`, which is not declared; and 76 more.
+- 74 imports could not be resolved: `desktop/LoKeyTyper/WebContent/assets/index-uLDiQ1uZ.js` imports a path built at run time; `src/app/App.tsx` imports `@app/components/Icon`, which is not declared; `src/app/App.tsx` imports `@app/shell`, which is not declared; and 71 more.
 - 3 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
 - 47 reads go to a path their caller passes, not to this repository.
