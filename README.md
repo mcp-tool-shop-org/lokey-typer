@@ -12,6 +12,7 @@
   <a href="https://mcp-tool-shop-org.github.io/lokey-typer/"><img src="https://img.shields.io/badge/Pages-target-blue" alt="Pages target"></a>
   <a href="https://apps.microsoft.com/detail/9NRVWM08HQC4"><img src="https://img.shields.io/badge/Microsoft_Store-available-blue" alt="Microsoft Store"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/lokey-typer"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/lokey-typer/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17801"><img src="https://www.bestpractices.dev/projects/17801/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 A calm typing practice app with ambient soundscapes, personalized daily sets, and no accounts required.
