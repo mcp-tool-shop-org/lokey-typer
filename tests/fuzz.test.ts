@@ -353,7 +353,10 @@ describe('property-based fuzz suite', () => {
           maxLength: 6,
         }),
         fc.constantFrom<Mode>('focus', 'real_life', 'competitive'),
-        (targetText, typedText, tagsHit, mode) => {
+        fc.double({ noDefaultInfinity: false, noNaN: false }),
+        fc.double({ noDefaultInfinity: false, noNaN: false }),
+        fc.double({ noDefaultInfinity: false, noNaN: false }),
+        (targetText, typedText, tagsHit, mode, wpm, accuracy, backspaces) => {
           const prev = loadSkillModel()
           const next = updateSkillModelFromRun({
             prev,
@@ -361,10 +364,10 @@ describe('property-based fuzz suite', () => {
               exercise_id: 'fuzz-ex',
               timestamp: 1_700_000_000,
               mode,
-              wpm: Number.NaN,
-              accuracy: 2,
+              wpm,
+              accuracy,
               errors: 1,
-              backspaces: -3,
+              backspaces,
               duration_ms: 1000,
               tags_hit: tagsHit,
             },
@@ -395,16 +398,23 @@ describe('property-based fuzz suite', () => {
     )
 
     if (typeof localStorage !== 'undefined') {
-      const protoPayload = JSON.stringify({
-        byKey: {
-          ['__proto__']: { exercise_id: 'x', wpm: 99, accuracy: 1, timestamp: 1 },
-          'ex|0': { exercise_id: 'ex', wpm: 72, accuracy: 0.98, timestamp: 10 },
-        },
-      })
+      const protoPayload =
+        '{"byKey":{"__proto__":{"exercise_id":"x","wpm":99,"accuracy":1,"timestamp":1},"constructor":{"exercise_id":"x","wpm":99,"accuracy":1,"timestamp":1},"prototype":{"exercise_id":"x","wpm":99,"accuracy":1,"timestamp":1},"ex|0":{"exercise_id":"ex","wpm":72,"accuracy":0.98,"timestamp":10}}}'
       localStorage.setItem('lkt_pbs_v1', protoPayload)
       const pbs = loadPersonalBests()
       expect(Object.getPrototypeOf(pbs.byKey)).toBe(Object.prototype)
       expect(pbs.byKey['ex|0']?.wpm).toBe(72)
+      expect(Object.hasOwn(pbs.byKey, 'constructor')).toBe(false)
+      expect(Object.hasOwn(pbs.byKey, 'prototype')).toBe(false)
+
+      localStorage.setItem(
+        'lkt_skill_v1',
+        '{"version":2,"errors_by_class":{"__proto__":1,"constructor":2,"prototype":3,"letters":4},"weakness_by_tag":{"__proto__":0.1,"constructor":0.2,"prototype":0.3,"punctuation":0.4}}',
+      )
+      const healedSkill = loadSkillModel()
+      expect(healedSkill.errors_by_class.letters).toBe(4)
+      expect(Object.hasOwn(healedSkill.errors_by_class, 'constructor')).toBe(false)
+      expect(Object.hasOwn(healedSkill.weakness_by_tag, 'prototype')).toBe(false)
 
       localStorage.setItem('lkt_runs_v1', '{not-json')
       expect(loadRuns()).toEqual([])

@@ -249,6 +249,7 @@ export function TypingSession(props: {
     endOnceRef.current = true
 
     const durationMs = timeLimitMs ?? Math.max(0, endedAtMs - (startedAtMs ?? endedAtMs))
+    const modeGain = mode === 'focus' ? 0.7 : mode === 'competitive' ? 1.0 : 0.85
 
     // A study piece is the reader's own text. It must not become a Focus run.
     if (recordRun === false) {
@@ -256,7 +257,7 @@ export function TypingSession(props: {
         typewriterAudio.play('return_bell', {
           enabled: prefs.soundEnabled,
           volume: prefs.volume,
-          modeGain: mode === 'focus' ? 0.7 : mode === 'competitive' ? 1.0 : 0.85,
+          modeGain,
           keyboardVoice: prefs.keyboardVoice,
         })
       }
@@ -329,7 +330,7 @@ export function TypingSession(props: {
       typewriterAudio.play('return_bell', {
         enabled: prefs.soundEnabled,
         volume: prefs.volume,
-        modeGain: mode === 'focus' ? 0.7 : mode === 'competitive' ? 1.0 : 0.85,
+        modeGain,
         keyboardVoice: prefs.keyboardVoice,
       })
     }

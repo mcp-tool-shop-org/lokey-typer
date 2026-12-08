@@ -104,9 +104,8 @@ function bucketForExercise(ex: Exercise, targetText: string): LengthBucket {
 }
 
 function emaUpdate(prev: number, next: number, alpha: number) {
-  const safeNext = Number.isFinite(next) ? next : 0
-  if (!Number.isFinite(prev)) return safeNext
-  return prev + alpha * (safeNext - prev)
+  if (!Number.isFinite(prev)) return next
+  return prev + alpha * (next - prev)
 }
 
 export function computeErrorHotspots(params: {
@@ -207,8 +206,7 @@ export function updateSkillModelFromRun(params: {
   const tagsHit = (params.run.tags_hit ?? []).filter((t) => typeof t === 'string')
   const nextWeaknessByTag: Record<string, number> = { ...(params.prev.weakness_by_tag ?? {}) }
   for (const tag of tagsHit) {
-    if (!Object.hasOwn(TAG_TO_CLASS, tag)) continue
-    const cls = TAG_TO_CLASS[tag]
+    const cls = Object.hasOwn(TAG_TO_CLASS, tag) ? TAG_TO_CLASS[tag] : undefined
     if (cls == null) continue
     const seen = opportunities[cls] ?? 0
     const rate = seen === 0 ? 0 : Math.max(0, Math.min(1, mistakeCount(params.mistakes, cls) / seen))
