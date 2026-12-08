@@ -2,18 +2,19 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { findExercise, type Mode } from '@content'
 import {
+  competitiveMinLength,
   getOrCreateUserId,
   isTemplateExercise,
+  keyboardPassage,
   localDateKey,
   renderTemplateExercise,
+  repeatPassage,
   topCompetitiveRuns,
   type SprintDurationMs,
 } from '@lib'
 import { usePreferences } from '@app'
 import { Icon } from '@app/components/Icon'
 import { TypingSession } from '@features/typing'
-import { keyboardPassage } from '@lib-internal/keyboardPassage'
-import { competitiveMinLength, repeatPassage } from '@lib-internal/repeatPassage'
 import { useDocumentTitle } from '@app/useDocumentTitle'
 
 function modeHome(mode: Mode): string {

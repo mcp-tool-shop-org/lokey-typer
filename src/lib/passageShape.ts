@@ -24,7 +24,7 @@ function positiveScore(value: unknown): number {
 /** Exact pack tag wins. `punctuation` also matches pack tags comma, colon, and semicolon. */
 export function tagMatches(packTags: readonly string[], skillTag: string): boolean {
   if (packTags.includes(skillTag)) return true
-  const other = TAG_ALIASES[skillTag]
+  const other = Object.hasOwn(TAG_ALIASES, skillTag) ? TAG_ALIASES[skillTag] : undefined
   if (other != null && packTags.includes(other)) return true
   if (skillTag === 'punctuation') return packTags.some((tag) => PUNCTUATION_PACK_TAGS.has(tag))
   return false
@@ -35,20 +35,20 @@ export function weaknessForTag(
   tag: string,
 ): number {
   if (!weakness) return 0
-  const direct = positiveScore(weakness[tag])
+  const direct = Object.hasOwn(weakness, tag) ? positiveScore(weakness[tag]) : 0
   if (direct > 0) return direct
-  const otherName = TAG_ALIASES[tag]
+  const otherName = Object.hasOwn(TAG_ALIASES, tag) ? TAG_ALIASES[tag] : undefined
   if (otherName != null) {
-    const other = positiveScore(weakness[otherName])
+    const other = Object.hasOwn(weakness, otherName) ? positiveScore(weakness[otherName]) : 0
     if (other > 0) return other
   }
   if (PUNCTUATION_PACK_TAGS.has(tag)) {
-    const punct = positiveScore(weakness.punctuation)
+    const punct = Object.hasOwn(weakness, 'punctuation') ? positiveScore(weakness.punctuation) : 0
     if (punct > 0) return punct
   }
   if (tag === 'punctuation') {
     for (const packTag of PUNCTUATION_PACK_TAGS) {
-      const score = positiveScore(weakness[packTag])
+      const score = Object.hasOwn(weakness, packTag) ? positiveScore(weakness[packTag]) : 0
       if (score > 0) return score
     }
   }

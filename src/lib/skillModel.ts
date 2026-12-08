@@ -184,7 +184,12 @@ export function updateSkillModelFromRun(params: {
   const now = new Date().toISOString()
 
   const typedLen = Math.max(1, params.typedText.length)
-  const backspaceRate = Math.max(0, Math.min(1, params.run.backspaces / typedLen))
+  const rawBackspaces = Number.isFinite(params.run.backspaces) ? Math.max(0, params.run.backspaces) : 0
+  const backspaceRate = Math.max(0, Math.min(1, rawBackspaces / typedLen))
+  const safeWpm = Number.isFinite(params.run.wpm) && params.run.wpm >= 0 ? params.run.wpm : 0
+  const safeAccuracy = Number.isFinite(params.run.accuracy)
+    ? Math.max(0, Math.min(1, params.run.accuracy))
+    : 0
 
   const bucket = bucketForExercise(params.exercise, params.targetText)
   const opportunities = countCharsByClass(params.targetText)
@@ -201,7 +206,7 @@ export function updateSkillModelFromRun(params: {
   const tagsHit = (params.run.tags_hit ?? []).filter((t) => typeof t === 'string')
   const nextWeaknessByTag: Record<string, number> = { ...(params.prev.weakness_by_tag ?? {}) }
   for (const tag of tagsHit) {
-    const cls = TAG_TO_CLASS[tag]
+    const cls = Object.hasOwn(TAG_TO_CLASS, tag) ? TAG_TO_CLASS[tag] : undefined
     if (cls == null) continue
     const seen = opportunities[cls] ?? 0
     const rate = seen === 0 ? 0 : Math.max(0, Math.min(1, mistakeCount(params.mistakes, cls) / seen))
@@ -214,8 +219,8 @@ export function updateSkillModelFromRun(params: {
   const nextPerf = { ...params.prev.performance_by_length }
   const prevBucket = nextPerf[bucket]
   nextPerf[bucket] = {
-    ema_wpm: emaUpdate(prevBucket.ema_wpm, params.run.wpm, alpha),
-    ema_accuracy: emaUpdate(prevBucket.ema_accuracy, params.run.accuracy, alpha),
+    ema_wpm: emaUpdate(prevBucket.ema_wpm, safeWpm, alpha),
+    ema_accuracy: emaUpdate(prevBucket.ema_accuracy, safeAccuracy, alpha),
     ema_backspace_rate: emaUpdate(prevBucket.ema_backspace_rate, backspaceRate, alpha),
     runs: (prevBucket.runs ?? 0) + 1,
   }
@@ -226,8 +231,8 @@ export function updateSkillModelFromRun(params: {
     updated_at: now,
     total_runs: (params.prev.total_runs ?? 0) + 1,
     ema: {
-      wpm: emaUpdate(params.prev.ema?.wpm ?? 0, params.run.wpm, alpha),
-      accuracy: emaUpdate(params.prev.ema?.accuracy ?? 1, params.run.accuracy, alpha),
+      wpm: emaUpdate(params.prev.ema?.wpm ?? 0, safeWpm, alpha),
+      accuracy: emaUpdate(params.prev.ema?.accuracy ?? 1, safeAccuracy, alpha),
       backspace_rate: emaUpdate(params.prev.ema?.backspace_rate ?? 0, backspaceRate, alpha),
     },
     by_mode: updateByModeStats({
@@ -239,8 +244,8 @@ export function updateSkillModelFromRun(params: {
           competitive: { ema_wpm: 0, ema_accuracy: 1, ema_backspace_rate: 0, runs: 0 },
         } as UserSkillModel['by_mode']),
       mode: params.run.mode,
-      wpm: params.run.wpm,
-      accuracy: params.run.accuracy,
+      wpm: safeWpm,
+      accuracy: safeAccuracy,
       backspaceRate,
       alpha,
     }),

@@ -9,7 +9,10 @@ export * from '../typingMetrics'
 
 export { ambientPlayer } from '../ambient'
 export { typewriterAudio } from '../audio'
+export { keyboardPassage } from '../keyboardPassage'
 export { KEYBOARD_VOICE_CHOICES, type KeyboardVoice } from '../keyboardVoice'
+export { competitiveMinLength, repeatPassage } from '../repeatPassage'
+export { acceptTypingEdit, addedSpan, graphemesOf } from '../typingEdit'
 
 export { isTemplateExercise, renderTemplateExercise } from '../templateRender'
 

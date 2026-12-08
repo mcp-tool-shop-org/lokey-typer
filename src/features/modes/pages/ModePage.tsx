@@ -76,12 +76,14 @@ export function ModePage({ mode }: { mode: Mode }) {
   const [startError, setStartError] = useState<string | null>(null)
   // Tracks the autostart value we last handled (to detect re-navigation to same route).
   const handledAutostart = useRef<string | null>(null)
+  const mountedRef = useRef(true)
 
-  // sessionKey moves before the finish is stored. Refresh when the attempt closes.
-  const pool = useMemo(
-    () => getPoolStatus(mode, { screenReaderMode: prefs.screenReaderMode }),
-    [mode, session, prefs.screenReaderMode],
-  )
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   // Competitive sprint config (inline on this page)
   const sprintDurationMs = prefs.competitiveSprintDurationMs
@@ -118,7 +120,9 @@ export function ModePage({ mode }: { mode: Mode }) {
       next.delete('autostart')
       return next
     }, { replace: true })
-    startSession()
+    queueMicrotask(() => {
+      if (mountedRef.current) startSession()
+    })
   }, [search, setSearch, startSession])
 
   function handleExit() {
@@ -164,7 +168,8 @@ export function ModePage({ mode }: { mode: Mode }) {
     )
   }
 
-  // Idle state. The pool above refreshes when the attempt closes.
+  // Idle state. Recomputes fresh from storage when returning from a session.
+  const pool = getPoolStatus(mode, { screenReaderMode: prefs.screenReaderMode })
   const top3 = mode === 'competitive' ? topCompetitiveRuns({ durationMs: sprintDurationMs, limit: 3 }) : []
 
   return (

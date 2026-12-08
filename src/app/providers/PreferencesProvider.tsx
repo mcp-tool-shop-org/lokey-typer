@@ -27,7 +27,10 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   const [prefs, setPrefsState] = useState<Preferences>(() => loadPreferences())
   const [preferenceStatus, setPreferenceStatus] = useState<string | null>(null)
   const prefsRef = useRef(prefs)
-  prefsRef.current = prefs
+
+  useEffect(() => {
+    prefsRef.current = prefs
+  }, [prefs])
 
   useEffect(() => {
     const root = document.documentElement

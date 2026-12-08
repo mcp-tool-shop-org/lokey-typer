@@ -7,6 +7,7 @@ import {
   generateDailySet,
   getOrCreateUserId,
   isTemplateExercise,
+  keyboardPassage,
   loadDailyProgress,
   localDateKey,
   loadRuns,
@@ -21,7 +22,6 @@ import {
 } from '@lib'
 import { usePreferences } from '@app'
 import { Icon, type IconName } from '@app/components/Icon'
-import { keyboardPassage } from '@lib-internal/keyboardPassage'
 import { useDocumentTitle } from '@app/useDocumentTitle'
 import { TypingSession } from '@features/typing'
 

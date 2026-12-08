@@ -1,17 +1,18 @@
 import { describe, it, expect } from 'vitest'
+import type { Exercise, ExerciseTemplate } from '../src/content/types'
 import { isTemplateExercise, renderTemplateExercise } from '../src/lib/templateRender'
 
 describe('isTemplateExercise', () => {
   it('returns true for template type', () => {
-    expect(isTemplateExercise({ type: 'template' } as any)).toBe(true)
+    expect(isTemplateExercise({ type: 'template' } as unknown as Exercise)).toBe(true)
   })
 
   it('returns false for static type', () => {
-    expect(isTemplateExercise({ type: 'static' } as any)).toBe(false)
+    expect(isTemplateExercise({ type: 'static' } as unknown as Exercise)).toBe(false)
   })
 
   it('returns false for missing type', () => {
-    expect(isTemplateExercise({} as any)).toBe(false)
+    expect(isTemplateExercise({} as unknown as Exercise)).toBe(false)
   })
 })
 
@@ -26,7 +27,7 @@ describe('renderTemplateExercise', () => {
         place: ['Paris', 'London'],
       },
     }
-    const result = renderTemplateExercise(ex as any, { seed: 'fixed-seed' })
+    const result = renderTemplateExercise(ex as unknown as ExerciseTemplate, { seed: 'fixed-seed' })
     // Should resolve both slots (not contain braces)
     expect(result).not.toContain('{')
     expect(result).not.toContain('}')
@@ -44,8 +45,8 @@ describe('renderTemplateExercise', () => {
         name: ['World', 'Friend', 'Stranger'],
       },
     }
-    const a = renderTemplateExercise(ex as any, { seed: 'same-seed' })
-    const b = renderTemplateExercise(ex as any, { seed: 'same-seed' })
+    const a = renderTemplateExercise(ex as unknown as ExerciseTemplate, { seed: 'same-seed' })
+    const b = renderTemplateExercise(ex as unknown as ExerciseTemplate, { seed: 'same-seed' })
     expect(a).toBe(b)
   })
 
@@ -56,7 +57,7 @@ describe('renderTemplateExercise', () => {
       template: 'Value: {missing}',
       slots: { missing: [] },
     }
-    const result = renderTemplateExercise(ex as any, { seed: 'seed' })
+    const result = renderTemplateExercise(ex as unknown as ExerciseTemplate, { seed: 'seed' })
     expect(result).toBe('Value: missing')
   })
 
@@ -67,7 +68,7 @@ describe('renderTemplateExercise', () => {
       template: '{x} and {x}',
       slots: { x: ['alpha', 'beta'] },
     }
-    const result = renderTemplateExercise(ex as any, { seed: 'seed' })
+    const result = renderTemplateExercise(ex as unknown as ExerciseTemplate, { seed: 'seed' })
     const [left, right] = result.split(' and ')
     expect(left).toBe(right)
   })

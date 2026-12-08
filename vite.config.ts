@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 // https://vite.dev/config/
 export default defineConfig({
   test: {
+    setupFiles: ['./tests/setup.ts'],
     exclude: ['**/.swarm/**', '**/node_modules/**', '**/dist/**', '**/coverage/**'],
     coverage: {
       provider: 'v8',

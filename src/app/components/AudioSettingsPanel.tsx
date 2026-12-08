@@ -83,16 +83,15 @@ export function AudioSettingsPanel({ open, onClose }: { open: boolean; onClose: 
   const panelRef = useRef<HTMLDivElement>(null)
   const [offeredCategories, setOfferedCategories] = useState<AmbientCategory[] | null>(null)
   const [categoryLoad, setCategoryLoad] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const wasOpen = useRef(false)
-  if (wasOpen.current !== open) {
-    wasOpen.current = open
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (prevOpen !== open) {
+    setPrevOpen(open)
     if (open) setCategoryLoad('loading')
   }
 
   useEffect(() => {
     if (!open) return
     let cancelled = false
-    setCategoryLoad('loading')
     void fetchAmbientManifest()
       .then((manifest) => {
         if (cancelled) return
