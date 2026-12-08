@@ -318,7 +318,16 @@ describe('property-based fuzz suite', () => {
           }
         },
       ),
+      { numRuns: 300 },
     )
+
+    // Regression: objects without primitive coercion or Symbols must not throw in Number()
+    const nonCoercible = sanitizePreferences({
+      volume: Symbol('bad') as unknown as number,
+      ambientVolume: [{ toString: 0 }] as unknown as number,
+    })
+    expect(nonCoercible.volume).toBe(0.5)
+    expect(nonCoercible.ambientVolume).toBe(0.5)
   })
 
   it('passageShape, skillModel, and storage loaders resist prototype keys and malformed values', () => {

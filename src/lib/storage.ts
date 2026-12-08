@@ -147,13 +147,17 @@ export function sanitizePreferences(input: Partial<Preferences> | null | undefin
   const fontScale = merged.fontScale
   if (fontScale !== 0.9 && fontScale !== 1 && fontScale !== 1.1) merged.fontScale = DEFAULT_PREFS.fontScale
 
-  merged.volume = clamp(Number(merged.volume), 0, 1)
-  if (!Number.isFinite(merged.volume)) merged.volume = DEFAULT_PREFS.volume
+  merged.volume =
+    typeof merged.volume === 'number' && Number.isFinite(merged.volume)
+      ? clamp(merged.volume, 0, 1)
+      : DEFAULT_PREFS.volume
 
   if (!isKeyboardVoice(merged.keyboardVoice)) merged.keyboardVoice = DEFAULT_PREFS.keyboardVoice
 
-  merged.ambientVolume = clamp(Number(merged.ambientVolume), 0, 1)
-  if (!Number.isFinite(merged.ambientVolume)) merged.ambientVolume = DEFAULT_PREFS.ambientVolume
+  merged.ambientVolume =
+    typeof merged.ambientVolume === 'number' && Number.isFinite(merged.ambientVolume)
+      ? clamp(merged.ambientVolume, 0, 1)
+      : DEFAULT_PREFS.ambientVolume
 
   const ac = merged.ambientCategory
   if (ac !== 'all' && !(AMBIENT_CATEGORIES as string[]).includes(ac)) {
