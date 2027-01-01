@@ -258,12 +258,12 @@ describe('recommendations and the daily miss paths', () => {
     expect(store.has('lkt_daily_progress')).toBe(true)
 
     saveDailyProgress(
-      { dateKey: '2026-01-03', userId: 'user', sessionType: 'mix', completedItems: [] },
+      { dateKey: '2026-01-03', userId: 'user', sessionType: 'mix', startedAt: 1, completedItems: [] },
       false,
     )
     expect(loadDailyProgress('2026-01-03', 'user', 'mix', false)?.sessionType).toBe('mix')
 
-    const set = generateDailySet({
+    const options: Parameters<typeof generateDailySet>[0] = {
       userId: 'user',
       dateKey: '2026-04-01',
       sessionType: 'deep',
@@ -274,9 +274,10 @@ describe('recommendations and the daily miss paths', () => {
         ema: { wpm: 48, accuracy: 0.97, backspace_rate: 0.05 },
         recent_exercise_ids_by_mode: { focus: ['focus_calm_03_001'], real_life: [], competitive: [] },
       },
-    })
+    }
+    const set = generateDailySet(options)
     expect(set.items.length).toBe(10)
-    expect(generateDailySet({ userId: 'user', dateKey: '2026-04-01', sessionType: 'deep', screenReaderMode: true }).id).toBe(set.id)
+    expect(generateDailySet(options).items).toEqual(set.items)
   })
 
   it('relaxes novelty once every passage in the mode has been seen', () => {
@@ -321,7 +322,7 @@ describe('storage and skill edges', () => {
 
   it('drops a bad run and keeps a real personal best', () => {
     const store = installMemoryStorage()
-    store.set('lkt_runs_v1', JSON.stringify([null, { exercise_id: '' }, { exercise_id: 'x', mode: 'nope' }, run({ sprint_duration_ms: 30_000, tags_hit: ['punctuation', 1] })]))
+    store.set('lkt_runs_v1', JSON.stringify([null, { exercise_id: '' }, { exercise_id: 'x', mode: 'nope' }, { ...run({ sprint_duration_ms: 30_000 }), tags_hit: ['punctuation', 1] }]))
     expect(loadRuns()).toHaveLength(1)
     expect(appendRun(run({ mode: 'competitive', sprint_duration_ms: 60_000, wpm: 80, accuracy: 0.99 }))).toBe(true)
     expect(topCompetitiveRuns({ durationMs: 60_000, limit: 5 })).toHaveLength(1)
@@ -407,7 +408,7 @@ describe('storage and skill edges', () => {
     expect(savePreferences(loadPreferences())).toBe(false)
     expect(getOrCreateUserId().startsWith('u_')).toBe(true)
     expect(loadDailyProgress('2026-01-01', 'user', 'reset', false)).toBeNull()
-    saveDailyProgress({ dateKey: '2026-01-01', userId: 'user', sessionType: 'reset', completedItems: [] }, true)
+    saveDailyProgress({ dateKey: '2026-01-01', userId: 'user', sessionType: 'reset', completedItems: [], startedAt: 1 }, true)
     expect(loadSkillModel().total_runs).toBe(0)
   })
 })

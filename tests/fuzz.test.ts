@@ -300,7 +300,7 @@ describe('property-based fuzz suite', () => {
             competitiveSprintDurationMs: fc.anything(),
             competitiveGhostEnabled: fc.anything(),
           },
-          { withDeletedKeys: true },
+          { requiredKeys: [] },
         ),
         (raw) => {
           const clean = sanitizePreferences(raw as Partial<Preferences>)

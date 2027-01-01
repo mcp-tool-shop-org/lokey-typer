@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "typecheck": "tsc -b",
+    "build:desktop": "vite build --mode desktop --base / --outDir desktop/LoKeyTyper/obj/WebContent",
+    "typecheck": "tsc -b && tsc --noEmit -p tsconfig.tests.json",
     "lint": "eslint .",
     "gen:phase2-content": "node scripts/generatePhase2Content.mjs",
     "validate:content": "node scripts/validatePhase2Content.mjs",

@@ -14,6 +14,7 @@ describe('passage catalog', () => {
     const mid = findExercise('focus_calm_03_001')
     const later = findExercise('focus_calm_03_034')
 
+    if (easy?.type || mid?.type || later?.type) throw new Error('Expected plain passages')
     const text = 'Slow is smooth; smooth is fast. A calm start creates a calm finish.'
     expect(easy?.text_short).toBe(text)
     expect(mid?.text_short).toBe(text)
@@ -22,7 +23,7 @@ describe('passage catalog', () => {
     expect(mid?.difficulty).toBe(3)
     expect(later?.difficulty).toBe(3)
 
-    const copies = loadExercisesByMode('focus').filter((exercise) => (exercise.text_short ?? exercise.text) === text)
+    const copies = loadExercisesByMode('focus').filter((exercise) => !exercise.type && (exercise.text_short ?? exercise.text) === text)
     expect(copies.map((exercise) => exercise.id)).toEqual(['focus_calm_03_001'])
   })
 

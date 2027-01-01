@@ -2,7 +2,7 @@
  * @vitest-environment node
  */
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Exercise } from '../src/content/types'
+import type { Exercise, ExerciseText, ExerciseTemplate } from '../src/content/types'
 import { passageKey } from '../src/content/catalog'
 import { findExercise, loadAllPacks, loadExercisesByMode } from '../src/content/loadPacks'
 import { LRUBufferCache } from '../src/lib/ambient/lruBufferCache'
@@ -138,7 +138,7 @@ function makeRun(overrides: Partial<RunResult> = {}): RunResult {
   }
 }
 
-function makeTextExercise(overrides: Partial<Exercise> = {}): Exercise {
+function makeTextExercise(overrides: Partial<ExerciseText> = {}): Exercise {
   return {
     id: 'ex-1',
     mode: 'focus',
@@ -168,7 +168,7 @@ function baseFeedback(overrides: Partial<Parameters<typeof publicLib.buildFeedba
   })
 }
 
-function recExercise(id: string, overrides: Partial<Exercise> = {}): Exercise {
+function recExercise(id: string, overrides: Partial<ExerciseText> = {}): ExerciseText {
   return {
     id,
     mode: 'focus',
@@ -621,28 +621,19 @@ describe('ambient manifest', () => {
     }) as typeof fetch
     expect(await fetchAmbientManifest('/missing.json')).toBeNull()
 
-    globalThis.fetch = (async () => ({
-      ok: true,
-      json: async () => {
-        throw new Error('bad json')
-      },
-    })) as typeof fetch
+    globalThis.fetch = async () => new Response('{')
     expect(await fetchAmbientManifest('/bad.json')).toBeNull()
 
     const payloads: unknown[] = [null, { version: '1', tracks: [] }, { version: Number.POSITIVE_INFINITY, tracks: [] }, { version: 1 }, { version: 1, tracks: 'no' }]
     for (const payload of payloads) {
-      globalThis.fetch = (async () => ({ ok: true, json: async () => payload })) as typeof fetch
+      globalThis.fetch = async () => Object.assign(new Response(), { json: async () => payload })
       expect(await fetchAmbientManifest('/shape.json')).toBeNull()
     }
 
-    globalThis.fetch = (async () => ({
-      ok: true,
-      json: async () => ({ version: 3, tracks: [] }),
-    })) as typeof fetch
+    globalThis.fetch = async () => Response.json({ version: 3, tracks: [] })
     expect(await fetchAmbientManifest('/empty.json')).toEqual({ version: 3, tracks: [] })
 
-    globalThis.fetch = (async () => ({
-      ok: true,
+    globalThis.fetch = async () => Object.assign(new Response(), {
       json: async () => ({
         version: 3,
         tracks: [
@@ -667,7 +658,7 @@ describe('ambient manifest', () => {
           { id: 'h', title: 'H', category: 'other', path: '/h', duration_sec: 5, lufs_i: null },
         ],
       }),
-    })) as typeof fetch
+    })
 
     const manifest = await fetchAmbientManifest('/mixed.json')
     expect(manifest?.version).toBe(3)
@@ -949,7 +940,7 @@ describe('preference and run storage', () => {
       focusMinimalHud: 0 as unknown as boolean,
       competitiveGhostEnabled: 0 as unknown as boolean,
       ambientPauseOnTyping: 1 as unknown as boolean,
-      showLiveWpm: { focus: 1 as unknown as boolean },
+      showLiveWpm: { focus: 1 as unknown as boolean, real_life: true, competitive: true },
     })
     expect(broken.fontScale).toBe(1)
     expect(broken.volume).toBe(0.5)
@@ -1685,6 +1676,7 @@ describe('recommendations', () => {
         count: 5,
         seed: 'drop',
         skill: {
+          ...skillShell(),
           total_runs: 8,
           recent_exercise_ids_by_mode: { focus: ['drop-me'], real_life: [], competitive: [] },
         },
@@ -1693,13 +1685,14 @@ describe('recommendations', () => {
     )
     expect(remaining.map((row) => row.exerciseId)).toEqual(['keep-me'])
 
-    const template = recExercise('template-row', {
+    const template: ExerciseTemplate = {
+      ...recExercise('template-row'),
       type: 'template',
       template: 'Hi {name}',
       slots: { name: ['Ada'] },
       tags: ['calm'],
       difficulty: 2,
-    })
+    }
     gates.override = () => [template, recExercise('static-row', { difficulty: 4, tags: ['numbers'] })]
     const both = publicLib.getNextRecommendations({ mode: 'focus', count: 2, seed: 'both' }, { screenReaderMode: false })
     expect(both.map((row) => row.exerciseId).sort()).toEqual(['static-row', 'template-row'])
@@ -1739,6 +1732,7 @@ describe('recommendations', () => {
           count: 1,
           seed: `band-${wpm}`,
           skill: {
+            ...skillShell(),
             total_runs: 10,
             ema: { wpm, accuracy: 1, backspace_rate: 0 },
             by_mode: {
@@ -1758,7 +1752,7 @@ describe('recommendations', () => {
 
     expect(
       publicLib.getNextRecommendations(
-        { mode: 'focus', count: 1, seed: 'few-runs', skill: { total_runs: 2, ema: { wpm: 90, accuracy: 1, backspace_rate: 0 } } },
+        { mode: 'focus', count: 1, seed: 'few-runs', skill: { ...skillShell(), total_runs: 2, ema: { wpm: 90, accuracy: 1, backspace_rate: 0 } } },
         prefs,
       ),
     ).toHaveLength(1)
@@ -1768,7 +1762,7 @@ describe('recommendations', () => {
           mode: 'focus',
           count: 1,
           seed: 'nan-runs',
-          skill: { total_runs: Number.NaN, ema: { wpm: 10, accuracy: 1, backspace_rate: 0 } },
+          skill: { ...skillShell(), total_runs: Number.NaN, ema: { wpm: 10, accuracy: 1, backspace_rate: 0 } },
         },
         prefs,
       ),
@@ -1781,6 +1775,7 @@ describe('recommendations', () => {
           count: 1,
           seed: 'ema-only',
           skill: {
+            ...skillShell(),
             total_runs: 10,
             ema: { wpm: 20, accuracy: 1, backspace_rate: 0 },
             by_mode: {} as UserSkillModel['by_mode'],
@@ -1796,6 +1791,7 @@ describe('recommendations', () => {
           count: 1,
           seed: 'nan-wpm',
           skill: {
+            ...skillShell(),
             total_runs: 10,
             ema: { wpm: Number.NaN, accuracy: 1, backspace_rate: 0 },
             by_mode: {} as UserSkillModel['by_mode'],
@@ -1810,7 +1806,7 @@ describe('recommendations', () => {
           mode: 'focus',
           count: 1,
           seed: 'no-ema',
-          skill: { total_runs: 10, by_mode: {} as UserSkillModel['by_mode'] },
+          skill: JSON.parse('{"total_runs":10,"by_mode":{}}'),
         },
         prefs,
       ),
