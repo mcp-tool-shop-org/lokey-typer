@@ -168,7 +168,7 @@ function baseFeedback(overrides: Partial<Parameters<typeof publicLib.buildFeedba
   })
 }
 
-function recExercise(id: string, overrides: Partial<ExerciseText> | Pick<ExerciseTemplate, 'type' | 'template' | 'slots'> = {}): Exercise {
+function recExercise(id: string, overrides: Partial<ExerciseText> = {}): ExerciseText {
   return {
     id,
     mode: 'focus',
@@ -1685,13 +1685,14 @@ describe('recommendations', () => {
     )
     expect(remaining.map((row) => row.exerciseId)).toEqual(['keep-me'])
 
-    const template = recExercise('template-row', {
+    const template: ExerciseTemplate = {
+      ...recExercise('template-row'),
       type: 'template',
       template: 'Hi {name}',
       slots: { name: ['Ada'] },
       tags: ['calm'],
       difficulty: 2,
-    })
+    }
     gates.override = () => [template, recExercise('static-row', { difficulty: 4, tags: ['numbers'] })]
     const both = publicLib.getNextRecommendations({ mode: 'focus', count: 2, seed: 'both' }, { screenReaderMode: false })
     expect(both.map((row) => row.exerciseId).sort()).toEqual(['static-row', 'template-row'])

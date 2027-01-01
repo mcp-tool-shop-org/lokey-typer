@@ -275,7 +275,7 @@ describe('TypingSession', () => {
     await waitFor(() => expect(onComplete).toHaveBeenCalledWith({ wpm: expect.any(Number), accuracy: 1, durationMs: expect.any(Number) }))
     expect(localStorage.getItem('lkt_runs_v1')).toBeNull()
     expect(localStorage.getItem('lkt_last_mode_v1')).toBeNull()
-    expect(play.mock.calls.some((call) => call[0] === 'return_bell')).toBe(true)
+    expect(play.mock.calls.some((call: unknown[]) => call[0] === 'return_bell')).toBe(true)
   })
 
   it('accepts one typed character, rejects a pasted sentence, and blocks drop', async () => {

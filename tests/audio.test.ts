@@ -322,7 +322,9 @@ describe('TypewriterAudio', () => {
 
     audio.play('key', sound({ keyboardVoice: 'clicky' }))
     audio.play('key', sound({ keyboardVoice: 'muted' }))
-    audio.play('key', sound({ keyboardVoice: 'electric' }))
+    // Unknown saved voices must fall back to the mechanical sample.
+    const legacySettings = JSON.parse('{"keyboardVoice":"electric"}')
+    audio.play('key', sound(legacySettings))
     expect(ctx().created).toHaveLength(2)
     expect(ctx().created[0]?.length).toBe(Math.floor(44100 * 0.03))
     expect(ctx().created[1]?.length).toBe(Math.floor(44100 * 0.03))
