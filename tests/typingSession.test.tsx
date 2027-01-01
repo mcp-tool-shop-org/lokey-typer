@@ -288,13 +288,13 @@ describe('TypingSession', () => {
     expect(screen.getByText('Progress')).toBeTruthy()
     expect(screen.queryByText('Remaining')).toBeNull()
     expect(passage().querySelector('.cursor-blink')).toBeTruthy()
-    expect(passage().querySelector('.text-zinc-400').textContent).toBe('ab')
+    expect(passage().querySelector('.text-zinc-400')?.textContent).toBe('ab')
 
     await user.type(input, 'a')
     expect(input.value).toBe('a')
     expect(graphemesOf(input.value)).toHaveLength(1)
-    expect(passage().querySelector('.text-zinc-50').textContent).toBe('a')
-    expect(passage().querySelector('.text-zinc-400').textContent).toBe('b')
+    expect(passage().querySelector('.text-zinc-50')?.textContent).toBe('a')
+    expect(passage().querySelector('.text-zinc-400')?.textContent).toBe('b')
 
     const pasted = createEvent.paste(input)
     fireEvent(input, pasted)
@@ -314,9 +314,9 @@ describe('TypingSession', () => {
 
     fireEvent.input(input, { target: { value: 'z' } })
     expect(screen.queryByText('That input was not kept. Type one character at a time. Paste is off.')).toBeNull()
-    expect(passage().querySelector('.text-rose-400').textContent).toBe('z')
+    expect(passage().querySelector('.text-rose-400')?.textContent).toBe('z')
     expect(passage().querySelector('.text-rose-400')?.className).toContain('underline')
-    expect(passage().querySelector('.text-zinc-400').textContent).toBe('b')
+    expect(passage().querySelector('.text-zinc-400')?.textContent).toBe('b')
   })
 
   it('accepts one emoji grapheme and rejects two emoji in one edit', () => {
@@ -412,7 +412,7 @@ describe('TypingSession', () => {
     fireEvent.keyDown(input, { key: 'a', altKey: true })
 
     expect(play).toHaveBeenCalledWith('key', expect.objectContaining({ modeGain: 0.7, volume: 0.5, keyboardVoice: 'mechanical' }))
-    const letterStrikes = play.mock.calls.filter((call) => call[0] === 'key')
+    const letterStrikes = play.mock.calls.filter((call: unknown[]) => call[0] === 'key')
     expect(letterStrikes.length).toBeGreaterThan(1)
     for (const call of letterStrikes) {
       expect(call[1]).toEqual(expect.objectContaining({ keyboardVoice: 'mechanical' }))
@@ -434,7 +434,7 @@ describe('TypingSession', () => {
     const { input } = renderSession({ targetText: 'ab', prefs: { keyboardVoice: 'clicky' } })
     fireEvent.keyDown(input, { key: 'a' })
     fireEvent.keyDown(input, { key: 'Enter' })
-    const letterStrikes = play.mock.calls.filter((call) => call[0] === 'key')
+    const letterStrikes = play.mock.calls.filter((call: unknown[]) => call[0] === 'key')
     expect(letterStrikes).toHaveLength(2)
     expect(letterStrikes[0]?.[1]).toEqual(expect.objectContaining({ keyboardVoice: 'clicky' }))
     expect(letterStrikes[1]?.[1]).toEqual(expect.objectContaining({ keyboardVoice: 'clicky' }))
@@ -555,7 +555,7 @@ describe('TypingSession', () => {
     fireEvent.input(input, { target: { value: 'a' } })
     fireEvent.input(input, { target: { value: 'b' } })
     expect(input.value).toBe('b')
-    expect(passage().querySelector('.text-rose-400').textContent).toBe('b')
+    expect(passage().querySelector('.text-rose-400')?.textContent).toBe('b')
   })
 
   it('records passage tags, including exercise tags, when the run ends', async () => {
@@ -921,32 +921,32 @@ describe('TypingOverlay', () => {
   it('marks correct, incorrect, pending, and the caret', () => {
     const partial = view({ target: 'hello', typed: 'he' })
     expect(partial.style.fontSize).toBe('calc(0.875rem)')
-    expect(partial.querySelector('.text-zinc-50').textContent).toBe('he')
-    expect(partial.querySelector('.text-zinc-400').textContent).toBe('llo')
+    expect(partial.querySelector('.text-zinc-50')?.textContent).toBe('he')
+    expect(partial.querySelector('.text-zinc-400')?.textContent).toBe('llo')
     expect(partial.querySelector('.text-rose-400')).toBeNull()
     expect(partial.querySelectorAll('.cursor-blink')).toHaveLength(1)
     partial.remove()
 
     const wrong = view({ target: 'hello', typed: 'hx' })
-    expect(wrong.querySelector('.text-zinc-50').textContent).toBe('h')
+    expect(wrong.querySelector('.text-zinc-50')?.textContent).toBe('h')
     const marked = wrong.querySelector('.text-rose-400')
-    expect(marked.textContent).toBe('x')
+    expect(marked?.textContent).toBe('x')
     expect(marked?.className).toContain('underline')
-    expect(wrong.querySelector('.text-zinc-400').textContent).toBe('llo')
+    expect(wrong.querySelector('.text-zinc-400')?.textContent).toBe('llo')
     const kids = [...wrong.childNodes].map((node) => (node as HTMLElement).className)
     expect(kids.some((cls) => cls.includes('cursor-blink'))).toBe(true)
     wrong.remove()
 
     const extra = view({ target: 'hi', typed: 'hide', showCursor: true })
-    expect(extra.querySelector('.text-zinc-50').textContent).toBe('hi')
-    expect(extra.querySelector('.text-rose-400').textContent).toBe('de')
+    expect(extra.querySelector('.text-zinc-50')?.textContent).toBe('hi')
+    expect(extra.querySelector('.text-rose-400')?.textContent).toBe('de')
     expect(extra.querySelector('.text-zinc-400')).toBeNull()
     expect(extra.querySelector('.cursor-blink')).toBeTruthy()
     extra.remove()
 
     const quiet = view({ target: 'hi', typed: 'h', showCursor: false })
     expect(quiet.querySelector('.cursor-blink')).toBeNull()
-    expect(quiet.querySelector('.text-zinc-400').textContent).toBe('i')
+    expect(quiet.querySelector('.text-zinc-400')?.textContent).toBe('i')
   })
 
   it('draws a ghost in the passage and past the end', () => {
@@ -958,7 +958,7 @@ describe('TypingOverlay', () => {
     middle.remove()
 
     const done = view({ target: 'ab', typed: 'ab', ghostIndex: 10, showCursor: true })
-    expect(done.querySelector('.text-zinc-50').textContent).toBe('ab')
+    expect(done.querySelector('.text-zinc-50')?.textContent).toBe('ab')
     const tail = [...done.children].map((node) => node.getAttribute('title') ?? node.className)
     expect(tail.at(-2)).toContain('Ghost')
     expect(tail.at(-1)).toContain('cursor-blink')

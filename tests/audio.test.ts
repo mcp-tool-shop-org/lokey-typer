@@ -188,7 +188,7 @@ async function drain() {
   for (let i = 0; i < 10; i += 1) await Promise.resolve()
 }
 
-const sound = (over: Partial<{ enabled: boolean; volume: number; modeGain: number; keyboardVoice: string }> = {}) => ({
+const sound = (over: Partial<import('../src/lib/audio').AudioSettings> = {}) => ({
   enabled: true,
   volume: 1,
   modeGain: 1,

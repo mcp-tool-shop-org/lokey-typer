@@ -80,7 +80,7 @@ class FakeContext {
       getChannelData: () => data,
     }
   }
-  decodeAudioData = vi.fn(async () => this.createBuffer(1, 200, 100))
+  decodeAudioData = vi.fn(async (): Promise<ReturnType<FakeContext['createBuffer']> | null> => this.createBuffer(1, 200, 100))
 }
 
 const tracks = [
@@ -266,12 +266,12 @@ describe('ambient player', () => {
   })
 
   it('drops an in-flight start after stop', async () => {
-    let release: (() => void) | null = null
+    const pendingFetch: { release?: () => void } = {}
     const fetchImpl = vi.fn(
       (url: string) =>
         new Promise((resolve) => {
           if (String(url).includes('manifest')) {
-            release = () => resolve(manifestResponse({ version: 3, tracks }))
+            pendingFetch.release = () => resolve(manifestResponse({ version: 3, tracks }))
             return
           }
           resolve(manifestResponse(null))
@@ -280,7 +280,7 @@ describe('ambient player', () => {
     const { player } = await loadStack(ctx, fetchImpl)
     const pending = player.start()
     player.stop()
-    release?.()
+    pendingFetch.release?.()
     await pending
     expect(ctx.sources.filter((source) => source.loop)).toHaveLength(0)
   })
