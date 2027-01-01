@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   test: {
     setupFiles: ['./tests/setup.ts'],
     exclude: ['**/.swarm/**', '**/node_modules/**', '**/dist/**', '**/coverage/**'],
@@ -32,7 +32,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    VitePWA({
+    mode !== 'desktop' && VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       workbox: {
@@ -78,4 +78,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))

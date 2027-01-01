@@ -33,12 +33,17 @@
         <Manifest Include="$(ApplicationManifest)" />
     </ItemGroup>
 
-    <!-- Bundle the Vite build output as content -->
-    <ItemGroup>
-        <Content Include="WebContent\**\*.*">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </Content>
-    </ItemGroup>
+    <!-- Generate from current sources without modifying the tracked legacy bundle. -->
+    <Target Name="BuildCurrentWebContent" BeforeTargets="AssignTargetPaths"
+            Condition="'$(DesignTimeBuild)' != 'true'">
+        <Exec WorkingDirectory="$(MSBuildProjectDirectory)\..\.." Command="npm run build:desktop" />
+        <ItemGroup>
+            <Content Include="obj\WebContent\**\*">
+                <Link>WebContent\%(RecursiveDir)%(Filename)%(Extension)</Link>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            </Content>
+        </ItemGroup>
+    </Target>
 
     <!-- MSIX packaging capability -->
     <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
