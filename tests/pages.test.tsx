@@ -1405,6 +1405,63 @@ describe('daily set', () => {
     expect(text.length).toBeLessThanOrEqual(160)
     expect(text.includes('\n')).toBe(false)
   })
+
+  it('disables auto-advance in screenReaderMode and reducedMotion so users continue manually (0c0f9598)', async () => {
+    const user = setupUser()
+    seedUser()
+    savePreferences({ ...loadPreferences(), reducedMotion: true })
+    seedDailySet('reset', [
+      { kind: 'confidence', mode: 'focus', exerciseId: 'focus_calm_01_001' },
+      { kind: 'mix', mode: 'focus', exerciseId: 'focus_calm_01_002' },
+    ])
+    renderApp(['/daily?type=reset'])
+    await user.click(screen.getByRole('button', { name: 'Begin' }))
+    const secondTitle = exerciseTitle('focus_calm_01_002')
+    await user.type(screen.getByRole('textbox', { name: 'Typing input' }), passageText())
+    expect(await screen.findByText('Nice!')).toBeTruthy()
+    expect(screen.getByText(/Take your time/)).toBeTruthy()
+
+    // Wait longer than 1.5s — must NOT auto-advance under reduced motion
+    await new Promise((r) => setTimeout(r, 1800))
+    expect(screen.getByText('Nice!')).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: secondTitle })).toBeNull()
+
+    // Manual continue advances cleanly
+    await user.click(screen.getByRole('button', { name: 'Continue to next exercise' }))
+    expect(await screen.findByRole('heading', { name: secondTitle })).toBeTruthy()
+  }, 15_000)
+
+  it('allows pausing, extending, and disabling the daily transition timer (0c0f9598)', async () => {
+    const user = setupUser()
+    seedUser()
+    window.localStorage.removeItem('lokey_daily_auto_advance')
+    seedDailySet('reset', [
+      { kind: 'confidence', mode: 'focus', exerciseId: 'focus_calm_01_001' },
+      { kind: 'mix', mode: 'focus', exerciseId: 'focus_calm_01_002' },
+    ])
+    renderApp(['/daily?type=reset'])
+    await user.click(screen.getByRole('button', { name: 'Begin' }))
+    await user.type(screen.getByRole('textbox', { name: 'Typing input' }), passageText())
+    expect(await screen.findByText('Nice!')).toBeTruthy()
+
+    // Pause prevents auto-advance past 1.5s
+    await user.click(screen.getByRole('button', { name: 'Pause timer' }))
+    expect(screen.getByText('Auto-advance paused.')).toBeTruthy()
+    await new Promise((r) => setTimeout(r, 1700))
+    expect(screen.getByText('Nice!')).toBeTruthy()
+
+    // Extend adds +10s and resumes
+    await user.click(screen.getByRole('button', { name: 'Extend +10s' }))
+    expect(screen.getByText(/Continuing in about 12s/)).toBeTruthy()
+
+    // Turn off auto-advance persists preference and switches to manual mode
+    await user.click(screen.getByRole('button', { name: 'Turn off auto-advance' }))
+    expect(window.localStorage.getItem('lokey_daily_auto_advance')).toBe('off')
+    expect(screen.getByText(/Take your time/)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Continue to next exercise' }))
+    expect(await screen.findByRole('heading', { name: exerciseTitle('focus_calm_01_002') })).toBeTruthy()
+  }, 15_000)
 })
 
 describe('providers, boundary, and bootstrap', () => {
