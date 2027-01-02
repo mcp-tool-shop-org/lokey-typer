@@ -143,6 +143,35 @@ function formatDuration(ms: number): string {
   return `${min}m ${sec}s`
 }
 
+const DEFAULT_AUTO_ADVANCE_MS = 1500
+const EXTEND_AUTO_ADVANCE_MS = 10_000
+const AUTO_ADVANCE_STORAGE_KEY = 'lokey_daily_auto_advance'
+
+function readAutoAdvancePref(): boolean {
+  try {
+    const raw = window.localStorage.getItem(AUTO_ADVANCE_STORAGE_KEY)
+    if (raw === 'off') return false
+    if (raw === 'on') return true
+  } catch {
+    // Ignore storage access errors
+  }
+  return true
+}
+
+function writeAutoAdvancePref(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(AUTO_ADVANCE_STORAGE_KEY, enabled ? 'on' : 'off')
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function prefersReducedMotionActive(reducedMotionPref: boolean): boolean {
+  if (reducedMotionPref) return true
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 // ---------------------------------------------------------------------------
 // Page state
 // ---------------------------------------------------------------------------
@@ -203,20 +232,46 @@ export function DailySetPage() {
   }
 
   const [sessionKey, setSessionKey] = useState(0)
+  const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState<boolean>(() => readAutoAdvancePref())
+  const [transitionPaused, setTransitionPaused] = useState(false)
+  const [transitionDelayMs, setTransitionDelayMs] = useState(DEFAULT_AUTO_ADVANCE_MS)
+  const [transitionVersion, setTransitionVersion] = useState(0)
   const phaseRef = useRef<HTMLDivElement>(null)
+
+  const reducedMotionActive = prefersReducedMotionActive(Boolean(prefs.reducedMotion))
+  const manualAdvanceOnly = Boolean(prefs.screenReaderMode || reducedMotionActive || !autoAdvanceEnabled)
+
+  const handleAdvanceNext = useCallback(() => {
+    setTransitionPaused(false)
+    setTransitionDelayMs(DEFAULT_AUTO_ADVANCE_MS)
+    setSessionKey((k) => k + 1)
+    setPhase('typing')
+  }, [])
+
+  const handleToggleAutoAdvance = useCallback((enabled: boolean) => {
+    setAutoAdvanceEnabled(enabled)
+    writeAutoAdvancePref(enabled)
+    if (!enabled) {
+      setTransitionPaused(false)
+    }
+  }, [])
+
+  const handleExtendTransition = useCallback(() => {
+    setTransitionPaused(false)
+    setTransitionDelayMs((prev) => prev + EXTEND_AUTO_ADVANCE_MS)
+    setTransitionVersion((v) => v + 1)
+  }, [])
 
   // Scroll phase content into view on transitions.
   // An explicit scrollIntoView behavior is not stopped by the CSS reduced-motion rules.
   useEffect(() => {
     if (phase === 'transition' || phase === 'summary') {
-      const reduceMotion =
-        prefs.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       phaseRef.current?.scrollIntoView({
-        behavior: reduceMotion ? 'auto' : 'smooth',
+        behavior: reducedMotionActive ? 'auto' : 'smooth',
         block: 'start',
       })
     }
-  }, [phase, prefs.reducedMotion])
+  }, [phase, reducedMotionActive])
 
   // ---- Current exercise ----
 
@@ -267,6 +322,9 @@ export function DailySetPage() {
       if (isLast) {
         setPhase('summary')
       } else {
+        setTransitionPaused(false)
+        setTransitionDelayMs(DEFAULT_AUTO_ADVANCE_MS)
+        setTransitionVersion((v) => v + 1)
         setPhase('transition')
       }
     },
@@ -282,16 +340,18 @@ export function DailySetPage() {
     setSessionKey((k) => k + 1)
   }, [])
 
-  // ---- Transition auto-advance ----
+  // ---- Transition auto-advance (WCAG 2.2 SC 2.2.1 Timing Adjustable) ----
+  // Disabled automatically for screen reader mode, reduced motion, or user opt-out,
+  // and pausable/extendable whenever active.
 
   useEffect(() => {
-    if (phase !== 'transition') return
+    if (phase !== 'transition' || manualAdvanceOnly || transitionPaused) return
     const id = window.setTimeout(() => {
       setSessionKey((k) => k + 1)
       setPhase('typing')
-    }, 1500)
+    }, transitionDelayMs)
     return () => window.clearTimeout(id)
-  }, [phase])
+  }, [phase, manualAdvanceOnly, transitionPaused, transitionDelayMs, transitionVersion])
 
   // ---- Render ----
 
@@ -329,6 +389,19 @@ export function DailySetPage() {
             {daily.items.length} exercises • {sessionLabel(sessionType)}
           </div>
           <LengthLinks sessionType={sessionType} />
+          {!prefs.screenReaderMode && !reducedMotionActive ? (
+            <div className="mt-3 flex justify-center">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
+                <input
+                  type="checkbox"
+                  checked={autoAdvanceEnabled}
+                  onChange={(e) => handleToggleAutoAdvance(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-zinc-600 bg-zinc-900 accent-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                />
+                Auto-advance between exercises
+              </label>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -481,6 +554,7 @@ export function DailySetPage() {
         const nextIndex = currentIndex
         const nextItem = daily.items[nextIndex]
         const nextExercise = nextItem ? findExercise(nextItem.exerciseId) : null
+        const delaySeconds = Math.ceil(transitionDelayMs / 1000)
         return (
           <div ref={phaseRef} className="flex flex-col items-center gap-4 rounded-3xl bg-zinc-900/40 px-6 py-10 text-center animate-fade-in sm:px-8 sm:py-16">
             <Icon name="checkmark-circle" size={32} className="text-slate-500" />
@@ -492,6 +566,47 @@ export function DailySetPage() {
                 <span className="text-zinc-400">{nextExercise.title}</span>
               </div>
             ) : null}
+            <p className="text-xs text-zinc-400">
+              {manualAdvanceOnly
+                ? 'Take your time — continue when ready.'
+                : transitionPaused
+                  ? 'Auto-advance paused.'
+                  : `Continuing in about ${delaySeconds}s.`}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleAdvanceNext}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-600 bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 transition duration-150 hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+              >
+                Continue to next exercise
+              </button>
+              {!manualAdvanceOnly ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setTransitionPaused((p) => !p)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition duration-150 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  >
+                    {transitionPaused ? 'Resume timer' : 'Pause timer'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExtendTransition}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition duration-150 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  >
+                    Extend +10s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAutoAdvance(false)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition duration-150 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                  >
+                    Turn off auto-advance
+                  </button>
+                </>
+              ) : null}
+            </div>
           </div>
         )
       })() : null}
