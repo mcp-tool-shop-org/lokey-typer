@@ -429,6 +429,7 @@ export function TypingSession(props: {
   const showLiveWpm = props.prefs.showLiveWpm[props.mode]
   const minimalHud = props.mode === 'focus' ? props.prefs.focusMinimalHud : false
 
+  const inputId = `typing-input-${props.exercise.id}`
   const helpTextId = `typing-help-${props.exercise.id}`
 
   return (
@@ -446,7 +447,7 @@ export function TypingSession(props: {
           <button
             type="button"
             onClick={props.onRestart}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/50 bg-zinc-950 px-3 py-2 text-sm font-semibold text-zinc-100 outline-none transition duration-150 hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-2 text-sm font-semibold text-zinc-100 outline-none transition duration-150 hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
           >
             <Icon name="refresh" size={14} className="shrink-0" />
             Restart
@@ -454,7 +455,7 @@ export function TypingSession(props: {
           <button
             type="button"
             onClick={props.onExit}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none transition duration-150 hover:bg-white focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none transition duration-150 hover:bg-white focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
           >
             <Icon name="x-close" size={14} className="shrink-0" />
             Exit
@@ -496,11 +497,13 @@ export function TypingSession(props: {
 
       <div className="rounded-2xl bg-zinc-900/30 p-5">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-medium text-zinc-200">Type here</div>
+          <label htmlFor={inputId} className="text-sm font-medium text-zinc-200">
+            Typing input
+          </label>
           <button
             type="button"
             onClick={() => inputRef.current?.focus()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/50 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none transition duration-150 hover:bg-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none transition duration-150 hover:bg-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
           >
             <Icon name="cursor" size={12} className="shrink-0" />
             Focus
@@ -508,9 +511,9 @@ export function TypingSession(props: {
         </div>
 
         <textarea
+          id={inputId}
           ref={inputRef}
           value={typed}
-          aria-label="Typing input"
           aria-describedby={helpTextId}
           onFocus={() => {
             setInputFocused(true)
@@ -650,52 +653,54 @@ export function TypingSession(props: {
           autoComplete="off"
           spellCheck={false}
           style={{ fontSize: `calc(0.875rem * ${props.prefs.fontScale})` }}
-          className="mt-4 min-h-24 w-full resize-y rounded-lg border border-zinc-700/50 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none transition-colors duration-200 focus:border-zinc-500/70 focus-visible:ring-2 focus-visible:ring-zinc-200/30 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="mt-4 min-h-24 w-full resize-y rounded-lg border border-zinc-500 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 outline-none transition-colors duration-200 focus:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
           placeholder="Start typing…"
         />
 
-        <div id={helpTextId} className="mt-4 text-xs leading-relaxed text-zinc-400" aria-live="polite" aria-atomic="true">
+        <div id={helpTextId} className="mt-4 text-xs leading-relaxed text-zinc-400">
           <span className="sr-only">{targetText}</span>
-          {isComplete ? (
-            saveFailed ? (
-              <div className="font-medium text-zinc-200">This finish didn't save. Restart to try again.</div>
-            ) : (
-            <div className="space-y-2 animate-fade-in">
-              <div className={`flex items-center gap-1.5 font-medium ${feedback.isNewPb ? 'text-zinc-50' : 'text-zinc-200'}`}>
-                <Icon name={feedback.isNewPb ? 'personal-best' : 'checkmark-circle'} size={14} className={`shrink-0 ${feedback.isNewPb ? 'text-zinc-300' : 'text-zinc-400'}`} />
-                {feedback.primary}
-              </div>
-              {followUpGap ? <div className="text-zinc-300">{followUpGap}</div> : null}
-              {feedback.secondary ? <div className="text-zinc-300">{feedback.secondary}</div> : null}
-              {props.mode === 'competitive' && pb ? (
-                <div className="flex items-center gap-1.5">
-                  <Icon name="trophy" size={14} className="shrink-0 text-zinc-500" />
-                  PB: <span className="text-zinc-200">{Math.round(pb.wpm)} WPM</span> at{' '}
-                  <span className="text-zinc-200">{Math.round(pb.accuracy * 1000) / 10}%</span>
-                  {live.accuracy >= 0.95 ? (
-                    <span className="ml-2">
-                      ΔWPM: <span className="text-zinc-200">{(live.wpm - pb.wpm).toFixed(1)}</span>
-                    </span>
-                  ) : null}
+          <div aria-live="polite" aria-atomic="true">
+            {isComplete ? (
+              saveFailed ? (
+                <div className="font-medium text-zinc-200">This finish didn't save. Restart to try again.</div>
+              ) : (
+              <div className="space-y-2 animate-fade-in">
+                <div className={`flex items-center gap-1.5 font-medium ${feedback.isNewPb ? 'text-zinc-50' : 'text-zinc-200'}`}>
+                  <Icon name={feedback.isNewPb ? 'personal-best' : 'checkmark-circle'} size={14} className={`shrink-0 ${feedback.isNewPb ? 'text-zinc-300' : 'text-zinc-400'}`} />
+                  {feedback.primary}
                 </div>
-              ) : null}
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="flex items-center gap-1"><Icon name="stat-speed" size={12} className="text-zinc-500" /> WPM: {Math.round(live.wpm)}</div>
-                <div className="flex items-center gap-1"><Icon name="stat-accuracy" size={12} className="text-zinc-500" /> Accuracy: {Math.round(live.accuracy * 1000) / 10}%</div>
-                <div className="flex items-center gap-1"><Icon name="zap" size={12} className="text-zinc-500" /> Errors: {live.errors}</div>
-                <div className="flex items-center gap-1"><Icon name="backspace" size={12} className="text-zinc-500" /> Backspaces: {backspaces}</div>
+                {followUpGap ? <div className="text-zinc-300">{followUpGap}</div> : null}
+                {feedback.secondary ? <div className="text-zinc-300">{feedback.secondary}</div> : null}
+                {props.mode === 'competitive' && pb ? (
+                  <div className="flex items-center gap-1.5">
+                    <Icon name="trophy" size={14} className="shrink-0 text-zinc-500" />
+                    PB: <span className="text-zinc-200">{Math.round(pb.wpm)} WPM</span> at{' '}
+                    <span className="text-zinc-200">{Math.round(pb.accuracy * 1000) / 10}%</span>
+                    {live.accuracy >= 0.95 ? (
+                      <span className="ml-2">
+                        ΔWPM: <span className="text-zinc-200">{(live.wpm - pb.wpm).toFixed(1)}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="flex items-center gap-1"><Icon name="stat-speed" size={12} className="text-zinc-500" /> WPM: {Math.round(live.wpm)}</div>
+                  <div className="flex items-center gap-1"><Icon name="stat-accuracy" size={12} className="text-zinc-500" /> Accuracy: {Math.round(live.accuracy * 1000) / 10}%</div>
+                  <div className="flex items-center gap-1"><Icon name="zap" size={12} className="text-zinc-500" /> Errors: {live.errors}</div>
+                  <div className="flex items-center gap-1"><Icon name="backspace" size={12} className="text-zinc-500" /> Backspaces: {backspaces}</div>
+                </div>
               </div>
-            </div>
-            )
-          ) : (
-            <div className="space-y-1">
-              {inputStatus ? <div className="font-medium text-zinc-200">{inputStatus}</div> : null}
-              <div className="flex items-center gap-1.5">
-                <Icon name="keyboard" size={14} className="shrink-0 text-zinc-500" />
-                All characters supported. Backspace allowed (counted). Esc to exit.
+              )
+            ) : (
+              <div className="space-y-1">
+                {inputStatus ? <div className="font-medium text-zinc-200">{inputStatus}</div> : null}
+                <div className="flex items-center gap-1.5">
+                  <Icon name="keyboard" size={14} className="shrink-0 text-zinc-500" />
+                  All characters supported. Backspace allowed (counted). Esc to exit.
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {srNotice}

@@ -970,4 +970,24 @@ describe('TypingOverlay', () => {
     expectSolidGhost(blank.querySelector('[title="Ghost (PB pace)"]'))
     expect(blank.textContent).toBe('')
   })
+
+  it('links the visible Typing input label via htmlFor and keeps hidden passage text outside aria-live regions', () => {
+    const passageStr = 'Unique passage alpha beta gamma.'
+    const { container, input } = renderSession({ targetText: passageStr })
+    const label = container.querySelector(`label[for="${input.id}"]`)
+    expect(label?.textContent?.trim()).toBe('Typing input')
+    expect(input.getAttribute('aria-label')).toBeNull()
+
+    const describedBy = input.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    const descEl = describedBy ? document.getElementById(describedBy) : null
+    expect(descEl?.textContent).toContain(passageStr)
+    expect(descEl?.getAttribute('aria-live')).toBeNull()
+
+    const liveRegions = [...container.querySelectorAll('[aria-live]')]
+    expect(liveRegions.length).toBeGreaterThan(0)
+    for (const region of liveRegions) {
+      expect(region.textContent).not.toContain(passageStr)
+    }
+  })
 })

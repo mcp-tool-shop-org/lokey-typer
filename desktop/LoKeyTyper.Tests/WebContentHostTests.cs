@@ -255,21 +255,21 @@ public static class WebContentHostTests
         FileInfo? index = null;
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "desktop", "LoKeyTyper", "WebContent", "index.html");
-            if (File.Exists(candidate))
+            var fresh = Path.Combine(dir.FullName, "desktop", "LoKeyTyper", "obj", "WebContent", "index.html");
+            if (File.Exists(fresh))
             {
-                index = new FileInfo(candidate);
+                index = new FileInfo(fresh);
                 break;
             }
             dir = dir.Parent;
         }
 
-        Check.That(index is not null, "packaged index.html is in the tree");
+        Check.That(index is not null, "fresh desktop obj/WebContent/index.html is built");
         if (index is null)
             return;
 
         var html = File.ReadAllText(index.FullName);
         Check.That(!html.Contains("registerSW", StringComparison.Ordinal), "packaged index does not register a service worker");
-        Check.That(File.Exists(Path.Combine(index.DirectoryName!, "sw.js")), "sw.js stays on disk for a direct request");
+        Check.That(!File.Exists(Path.Combine(index.DirectoryName!, "sw.js")), "desktop build does not emit a service worker");
     }
 }

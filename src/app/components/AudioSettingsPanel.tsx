@@ -216,7 +216,7 @@ export function AudioSettingsPanel({ open, onClose }: { open: boolean; onClose: 
                     aria-checked={selected}
                     aria-label={`${choice.label}. ${choice.hint}`}
                     onClick={() => chooseKeyboard(choice.id)}
-                    className={`rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 ${selected ? 'bg-zinc-700 text-zinc-100' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'}`}
+                    className={`rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-zinc-200 ${selected ? 'bg-zinc-700 text-zinc-100' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'}`}
                   >
                     <span className="block">{choice.label}</span>
                     <span className="block">{choice.hint}</span>
@@ -273,7 +273,7 @@ export function AudioSettingsPanel({ open, onClose }: { open: boolean; onClose: 
                     : 'all'
                 }
                 onChange={(e) => patchPrefs({ ambientCategory: e.target.value as AmbientCategory | 'all' })}
-                className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300 outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50"
+                className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300 outline-none focus-visible:ring-2 focus-visible:ring-zinc-200"
                 aria-label="Ambient category"
               >
                 <option value="all">All categories</option>
