@@ -12,7 +12,7 @@ function NavItem({ to, label }: { to: string; label: string }) {
       end={to === '/'}
       className={({ isActive }) =>
         [
-          'whitespace-nowrap shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium transition duration-150 outline-none sm:px-3 sm:py-2 sm:text-sm focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950',
+          'whitespace-nowrap shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium transition duration-150 outline-none sm:px-3 sm:py-2 sm:text-sm focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950',
           isActive ? 'bg-slate-800/40 text-zinc-200' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50',
         ].join(' ')
       }
@@ -23,7 +23,7 @@ function NavItem({ to, label }: { to: string; label: string }) {
 }
 
 const ICON_BTN =
-  'rounded-lg p-2 transition duration-150 outline-none active:scale-95 focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
+  'rounded-lg p-2 transition duration-150 outline-none active:scale-95 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
 
 const SOUNDSCAPE_LOCK = 'Screen reader mode keeps the soundscape off.'
 const SHUFFLE_MUTED = 'The soundscape is muted. Unmute to change tracks.'
@@ -72,18 +72,24 @@ export function AppShell() {
       <a
         href="#main-content"
         inert={settingsOpen ? true : undefined}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-slate-400/50"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-200"
       >
         Skip to content
       </a>
       <header inert={settingsOpen ? true : undefined} className="border-b border-zinc-800/50 bg-zinc-950/80 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
-          <Link to="/" aria-label="LoKey Typer" className="flex shrink-0 items-center gap-2.5 transition duration-200 hover:opacity-80">
-            <Icon name="logo-mark" size={22} className="text-zinc-400" />
-            <div className="hidden text-base font-medium tracking-tight text-zinc-200 sm:block">LoKey Typer</div>
-            <div className="hidden text-xs text-zinc-400 md:block">·</div>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              to="/"
+              aria-label="LoKey Typer"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none transition duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            >
+              <Icon name="logo-mark" size={22} className="text-zinc-400" />
+              <div className="hidden text-base font-medium tracking-tight text-zinc-200 sm:block">LoKey Typer</div>
+            </Link>
+            <div className="hidden text-xs text-zinc-400 md:block" aria-hidden="true">·</div>
             <div className="hidden text-xs text-zinc-400 md:block">Speed • Accuracy • Consistency</div>
-          </Link>
+          </div>
           <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:gap-2.5">
             <NavItem to="/" label="Home" />
             <NavItem to="/daily" label="Daily" />

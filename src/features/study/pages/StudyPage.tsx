@@ -23,11 +23,11 @@ import { useDocumentTitle } from '@app/useDocumentTitle'
 import { TypingSession } from '@features/typing'
 
 const PRIMARY =
-  'inline-flex items-center justify-center rounded-2xl border border-zinc-700/50 bg-zinc-800/80 px-5 py-2.5 text-sm font-semibold text-zinc-100 transition duration-150 hover:border-zinc-600 hover:bg-zinc-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex items-center justify-center rounded-2xl border border-zinc-600 bg-zinc-800/80 px-5 py-2.5 text-sm font-semibold text-zinc-100 transition duration-150 hover:border-zinc-500 hover:bg-zinc-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-40'
 const QUIET =
-  'inline-flex items-center justify-center rounded-lg border border-zinc-700/50 bg-zinc-950 px-3 py-2 text-sm font-semibold text-zinc-200 outline-none transition duration-150 hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
+  'inline-flex items-center justify-center rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-2 text-sm font-semibold text-zinc-200 outline-none transition duration-150 hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
 const FIELD =
-  'w-full rounded-lg border border-zinc-700/50 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none transition-colors duration-200 focus:border-zinc-500/70 focus-visible:ring-2 focus-visible:ring-zinc-200/30 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
+  'w-full rounded-lg border border-zinc-500 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none transition-colors duration-200 focus:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
 
 type Phase = 'loading' | 'failed' | 'ready'
 
@@ -294,7 +294,7 @@ export function StudyPage({
             }}
           >
             <div className="flex flex-wrap gap-2">
-              <label className={QUIET}>
+              <label className={`${QUIET} cursor-pointer focus-within:ring-2 focus-within:ring-zinc-200 focus-within:ring-offset-2 focus-within:ring-offset-zinc-950`}>
                 Add a text file
                 <input
                   type="file"
